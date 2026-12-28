@@ -1,5 +1,7 @@
 # WaveXML MCP Server (`wavexml-mcp`)
 
+[![deggimatt/wavexml-mcp MCP server](https://glama.ai/mcp/servers/deggimatt/wavexml-mcp/badges/score.svg)](https://glama.ai/mcp/servers/deggimatt/wavexml-mcp)
+
 Official open-source **stdio-to-HTTP MCP bridge** and tool reference for **WaveXML 2.0.6** — a local AI video editor, local Whisper transcriber, and multi-camera audio sync desktop app for **DaVinci Resolve**, **Adobe Premiere Pro**, and **Final Cut Pro**.
 
 > **Repository scope:** This MIT-licensed repository contains the TypeScript stdio-to-HTTP MCP bridge, `Dockerfile`, public 50-tool schema catalog (`src/catalog.json`), `glama.json`, and documentation. The WaveXML desktop application binary itself (sync engine, Whisper runtime, UI, and exporters) is distributed separately at [wavexml-downloads/releases/latest](https://github.com/deggimatt/wavexml-downloads/releases/latest) and governed by the [WaveXML Terms](https://wavexml.com/terms).

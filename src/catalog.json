@@ -1,0 +1,2282 @@
+{
+  "appVersion": "2.0.6",
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Read a timeline"
+      },
+      "description": "Reads an FCP7 XML, FCPXML (.fcpxml or .fcpxmld) or OTIO timeline with WaveXML's own readers: tracks, clips and their media files, with exact start and end times (timecode and seconds from the timeline start) and each clip's in point inside its file. Lists media files missing on this computer. Use it before a sync to check the layout (one camera or recorder per track) and after a sync to get the synced clip times. A multicam edit (FCPXML) lists its cuts: the angle shown (V1) and the angle heard (A1), each piece with its file.",
+      "inputSchema": {
+        "properties": {
+          "max_clips": {
+            "description": "Most clips to list (default 300)",
+            "type": "integer"
+          },
+          "path": {
+            "description": "Absolute path of the timeline file",
+            "type": "string"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "track": {
+            "description": "Only this track, e.g. \"V1\" or \"A3\"",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "read_timeline",
+      "title": "Read a timeline"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Clips at a time"
+      },
+      "description": "Lists every clip under one moment of a timeline, with the time inside each clip's media file (source_s). Handy for multicam editing: which cameras and recorders cover this moment, and where in their files.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "Absolute path of the timeline file",
+            "type": "string"
+          },
+          "time": {
+            "description": "Seconds from the timeline start (\"754.2\") or a timecode as the editor shows it (\"01:12:34:05\")",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "time"
+        ],
+        "type": "object"
+      },
+      "name": "clips_at_time",
+      "title": "Clips at a time"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Sync a timeline"
+      },
+      "description": "Syncs a timeline exported from DaVinci Resolve, Premiere Pro or Final Cut Pro (FCP7 XML, FCPXML, .fcpxmld or OTIO) by sound, exactly as the WaveXML app's Synchronize button does, and writes the synced timeline in the same format, ready to import back. The input is never changed. Each camera and each recorder must be on its own track. Answers with the output path, which files were and were not synced, and tracks that mix two devices.",
+      "inputSchema": {
+        "properties": {
+          "disable_unsynced": {
+            "description": "Also write a copy with the clips WaveXML could not sync switched off (still in the timeline, disabled), like the app's Disable Unsynced Clips button.",
+            "type": "boolean"
+          },
+          "output_path": {
+            "description": "Where to write the synced timeline (same format as the input). Default: next to the input as \"<name> - wavexml synced\".",
+            "type": "string"
+          },
+          "overwrite": {
+            "description": "Replace output_path if it already exists. Without it an existing file is never replaced.",
+            "type": "boolean"
+          },
+          "path": {
+            "description": "Absolute path of the timeline to sync",
+            "type": "string"
+          },
+          "quality": {
+            "description": "Sync quality 1-4, as in the app's Sync > Quality menu. 4 (the app's default) is the most thorough; lower is faster on very large shoots.",
+            "type": "integer"
+          },
+          "wait_seconds": {
+            "description": "Seconds to wait for the sync before answering (default 45, at most 50). If it is still running the answer has a job_id for sync_status.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "sync_timeline",
+      "title": "Sync a timeline"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Sync media files"
+      },
+      "description": "Syncs loose camera and audio-recorder files by sound, without a timeline: WaveXML puts each device on its own track, syncs them as the app does, and writes an OTIO timeline that DaVinci Resolve (File > Import > Timeline) and Premiere Pro can import. Give devices, folders or files.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "devices": {
+            "description": "One entry per camera or recorder, each with a folder or a list of files. Best when you know which files belong to which device.",
+            "items": {
+              "properties": {
+                "files": {
+                  "description": "This device's files (absolute paths)",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "folder": {
+                  "description": "Folder holding this device's files",
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Device name, e.g. \"A cam\", \"Zoom F3\"",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "disable_unsynced": {
+            "description": "Also write a copy with the clips WaveXML could not sync switched off (still in the timeline, disabled), like the app's Disable Unsynced Clips button.",
+            "type": "boolean"
+          },
+          "files": {
+            "description": "Single media files, grouped into devices the same way as folders.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "folders": {
+            "description": "Folders of media. WaveXML makes one device per folder and file-name pattern (C0###.MP4, ZOOM####_Tr1.WAV).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fps": {
+            "description": "Timeline frame rate. Default: the cameras' most common rate.",
+            "type": "number"
+          },
+          "output_path": {
+            "description": "Where to write the synced .otio. Default: \"WaveXML synced.otio\" in the first folder.",
+            "type": "string"
+          },
+          "overwrite": {
+            "description": "Replace output_path if it already exists. Without it an existing file is never replaced.",
+            "type": "boolean"
+          },
+          "quality": {
+            "description": "Sync quality 1-4, as in the app's Sync > Quality menu. 4 (the app's default) is the most thorough; lower is faster on very large shoots.",
+            "type": "integer"
+          },
+          "recursive": {
+            "description": "Look inside subfolders too (default true)",
+            "type": "boolean"
+          },
+          "wait_seconds": {
+            "description": "Seconds to wait for the sync before answering (default 45, at most 50). If it is still running the answer has a job_id for sync_status.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "sync_media",
+      "title": "Sync media files"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Write a multicam edit"
+      },
+      "description": "Turns a WaveXML sync into a ready-cut multicam edit: give the synced timeline, which tracks are which camera or recorder (angles), and a cut list on the synced timeline's clock. WaveXML writes one FCPXML that DaVinci Resolve imports as a multicam clip plus a timeline where every cut is already on its chosen angle, the angles stay in sync, and each cut can still be switched with Resolve's multicam tools. Picture and sound come from the camera files and recorders themselves. Each angle holds one file at a time: two mono files of one recorder (Tr1 + Tr2) cannot be one stereo angle in Resolve. Works on a full-day sync: only the files around the cuts (or from/to) go into the multicam. Angle names may be the folder names or the timeline's track names. Answers with warnings for cuts an angle has no media for, cuts under one frame, overlapping cuts and overlapping clips in an angle.",
+      "inputSchema": {
+        "properties": {
+          "angles": {
+            "description": "Optional: [{name, tracks: [\"V1\"]}, {name, tracks: [\"A7\"], audio_only: true}]. Default: one angle per camera video track and one per recorder audio track, named after their folders.",
+            "items": {
+              "properties": {
+                "audio_only": {
+                  "description": "A recorder",
+                  "type": "boolean"
+                },
+                "name": {
+                  "description": "Angle name",
+                  "type": "string"
+                },
+                "tracks": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "cuts": {
+            "description": "In edit order, back to back: [{from, to, video, audio?}]. from/to are seconds from the synced timeline's start (sub-frame allowed) or a timecode as read_timeline shows it; a jump forward between cuts is fine. video = an angle name; audio overrides default_audio for that cut.",
+            "items": {
+              "properties": {
+                "audio": {
+                  "description": "Angle heard",
+                  "type": "string"
+                },
+                "from": {
+                  "description": "Seconds, or a timecode string",
+                  "type": "number"
+                },
+                "gain_db": {
+                  "description": "The sound's gain in dB (default 0)",
+                  "type": "number"
+                },
+                "to": {
+                  "description": "Seconds, or a timecode string",
+                  "type": "number"
+                },
+                "video": {
+                  "description": "Angle shown",
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "default_audio": {
+            "description": "The angle whose sound plays under every cut, or \"video\" (default) for the shown camera's own sound",
+            "type": "string"
+          },
+          "draft": {
+            "description": "Faster working draft: skips uncached look-alike scan and lip-sync check (omit on your final write for the full check)",
+            "type": "boolean"
+          },
+          "from": {
+            "description": "Optional: the part of the synced timeline the multicam holds (seconds or timecode); default: 10 s around each cut",
+            "type": "number"
+          },
+          "kind": {
+            "description": "Kind of edit (wedding, corporate, …): WaveXML's watch of the written edit uses the user's limits and style for it",
+            "type": "string"
+          },
+          "layout": {
+            "description": "\"together\" (default): each cut is one piece with its picture and sound, so a change of mic splits the shot. \"split\": picture pieces cut only where the camera changes, with the sound as separate pieces under them, cut only where the mic, its gain or the time changes (as editors cut multicams; Resolve puts them unlinked on V1 and A1)",
+            "type": "string"
+          },
+          "markers": {
+            "description": "Optional markers where you want the editor to look: [{at, duration?, name, note?, color?}]; at = seconds on the synced timeline (inside a cut), duration in seconds",
+            "type": "array"
+          },
+          "multicam_name": {
+            "description": "Name of the multicam clip in Resolve",
+            "type": "string"
+          },
+          "note": {
+            "description": "What this version changes, in a few words (WaveXML shows it in the edit's versions)",
+            "type": "string"
+          },
+          "output_path": {
+            "description": "Where to write the .fcpxml. Default: next to the synced timeline, \"<name> - multicam edit.fcpxml\".",
+            "type": "string"
+          },
+          "overwrite": {
+            "description": "Replace output_path if it already exists. Without it an existing file is never replaced.",
+            "type": "boolean"
+          },
+          "sound": {
+            "description": "Optional, with layout split: the sound on its own, [{from, to, audio, gain_db?}] on the synced clock, apart from the picture cuts (each cut's audio is then not used). Only the parts inside the cuts play; a stretch over a time skip is cut there.",
+            "items": {
+              "properties": {
+                "audio": {
+                  "description": "Angle heard (a recorder, or a camera's own sound)",
+                  "type": "string"
+                },
+                "from": {
+                  "description": "Seconds, or a timecode string",
+                  "type": "number"
+                },
+                "gain_db": {
+                  "description": "dB, default 0",
+                  "type": "number"
+                },
+                "to": {
+                  "description": "Seconds, or a timecode string",
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sound_shift_ms": {
+            "description": "Optional: {angle: ms} moves that angle's sound on the multicam clock, to the sample (negative = earlier), e.g. from check_sound_sync's later_ms, and a little more to sit on the lips rather than the camera's mic",
+            "type": "object"
+          },
+          "sync": {
+            "description": "The synced timeline: {\"timeline_path\": \"…\"} (any WaveXML sync output) or {\"job_id\": \"…\"} of a finished sync",
+            "properties": {
+              "job_id": {
+                "description": "A finished sync's job_id",
+                "type": "string"
+              },
+              "timeline_path": {
+                "description": "Absolute path",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "timeline": {
+            "description": "The edit's format: fps (default: the synced timeline's), width and height (default 1920x1080), tc_start (default \"01:00:00:00\")",
+            "properties": {
+              "fps": {
+                "description": "e.g. 24, 23.976, 25",
+                "type": "number"
+              },
+              "height": {
+                "description": "e.g. 1080",
+                "type": "integer"
+              },
+              "tc_start": {
+                "description": "e.g. 01:00:00:00",
+                "type": "string"
+              },
+              "width": {
+                "description": "e.g. 1920",
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "to": {
+            "description": "Optional, with from",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "cuts"
+        ],
+        "type": "object"
+      },
+      "name": "write_multicam_edit",
+      "title": "Write a multicam edit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Sync status"
+      },
+      "description": "Progress or result of a sync started with sync_timeline or sync_media. Waits up to wait_seconds for it to finish.",
+      "inputSchema": {
+        "properties": {
+          "job_id": {
+            "description": "The job_id from sync_timeline or sync_media (default: the latest sync)",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "description": "Seconds to wait for the sync before answering (default 45, at most 50). If it is still running the answer has a job_id for sync_status.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "sync_status",
+      "title": "Sync status"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Cancel a sync"
+      },
+      "description": "Stops a running sync. Nothing is written.",
+      "inputSchema": {
+        "properties": {
+          "job_id": {
+            "description": "The sync to stop (default: the running one)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "cancel_sync",
+      "title": "Cancel a sync"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Cancel a job"
+      },
+      "description": "Stops any job by its job_id: a sync, measuring (measure_cameras), transcribing, or a call that answered with a job_id because it took long.",
+      "inputSchema": {
+        "properties": {
+          "job_id": {
+            "description": "The job to stop",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "type": "object"
+      },
+      "name": "cancel_job",
+      "title": "Cancel a job"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "What's open in WaveXML"
+      },
+      "description": "What the user has open in the WaveXML app window: the timeline they opened (path, editor, tracks) and, when they synced it there, the synced timeline (synced_path); and the AI edits open as tabs in WaveXML's editor (edit_tabs; edit_on_screen: the one they are looking at, get_edit gives its recipe). Use synced_path as the synced timeline for read_timeline, write_multicam_edit and the other tools instead of syncing again. Call it first when the user mentions a sync they did in the app, or the timeline open in WaveXML.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_open_timeline",
+      "title": "What's open in WaveXML"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "An edit's recipe and versions"
+      },
+      "description": "The latest recipe (the spec write_timeline or write_multicam_edit wrote it from) of an edit WaveXML wrote, with its versions: which the AI made and which the user changed in WaveXML (trims, angle changes, removed shots). Call it before changing an edit the user may have touched, and build on the recipe it gives (with overwrite: true) so their changes stay.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "The edit's file (the output_path it was written to)",
+            "type": "string"
+          },
+          "version": {
+            "description": "A version number (default: the latest)",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "get_edit",
+      "title": "An edit's recipe and versions"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "The clips the user selected"
+      },
+      "description": "The clips the user selected in WaveXML's timeline viewer, with the edit they're in: for each, its place in the edit, file, source time, camera or mic, and its recipe index. Call it when the user talks about \"the clips I selected\" or \"these clips\". To see them, pass their files and times to get_frame_sheet. For a rule about clips like these for next time, describe what they show (not their file names: the next wedding has other files) and pass examples to save_rule.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_selection",
+      "title": "The clips the user selected"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Show in WaveXML"
+      },
+      "description": "Opens a timeline in the WaveXML app window, so the user can see the clips, waveforms and any unsynced clips.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "description": "Absolute path of the timeline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "open_in_wavexml",
+      "title": "Show in WaveXML"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "How to edit with WaveXML"
+      },
+      "description": "Start here for any video edit (multicam, b-roll, highlights, social): \"start\" is the recipe; no topic lists topics and tools.",
+      "inputSchema": {
+        "properties": {
+          "topic": {
+            "description": "Leave out for the list",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_guide",
+      "title": "How to edit with WaveXML"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Look at frames"
+      },
+      "description": "Look at the footage for an edit: numbered frames (camera, time, camera-report words, saved answers) as a picture plus text. Up to 48 small or 4 large (focus), or 64 in a strip (a row per camera or clip, little text: a cheap first look). Give times or from/to/step.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "cameras": {
+            "description": "Default all",
+            "type": "array"
+          },
+          "clips": {
+            "description": "Instead of sync, loose clips: [path] or [{file, times} | {file, from, to, step}], seconds into each",
+            "type": "array"
+          },
+          "crop": {
+            "description": "Zoom: {x, y, w, h} as 0-1 parts of the frame",
+            "type": "object"
+          },
+          "frame_guide": {
+            "description": "Box shape, e.g. 9:16",
+            "type": "string"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "guide_crop": {
+            "description": "{x, y, w, h} 0-1",
+            "type": "object"
+          },
+          "size": {
+            "description": "small, large or strip",
+            "type": "string"
+          },
+          "step": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "times": {
+            "description": "Seconds",
+            "type": "array"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "with_references": {
+            "description": "Who's-who strip (default true)",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_frame_sheet",
+      "title": "Look at frames"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Remember what frames show"
+      },
+      "description": "Your verdicts on frames, shown on later sheets and used by check_edit: [{n, verdict ok|problem|best, note}] with sheet_id, or [{camera, from, to, verdict, note}]. best: the moment a clip is for (fine to show, and the part to use; WaveXML says when a shot leaves it out). Newer wins. Loose clips: no sync, [{file, from, to, …}] in seconds into the file, or a loose-clip sheet's n. A helper's first look: by \"helper\" (your own answers outrank it; check_edit lists its spots apart, for you to confirm).",
+      "inputSchema": {
+        "properties": {
+          "answers": {
+            "description": "The answers",
+            "type": "array"
+          },
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "by": {
+            "description": "\"helper\" for a helper's answers (or per answer); leave out for your own",
+            "type": "string"
+          },
+          "sheet_id": {
+            "description": "For answers with n",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "type": "object"
+      },
+      "name": "save_answers",
+      "title": "Remember what frames show"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Read saved answers"
+      },
+      "description": "Saved answers in force, as merged ranges per camera (no sync: loose clips', per file).",
+      "inputSchema": {
+        "properties": {
+          "camera": {
+            "description": "Optional",
+            "type": "string"
+          },
+          "detail": {
+            "description": "All, not the first 100",
+            "type": "boolean"
+          },
+          "file": {
+            "description": "Loose clips: just this file",
+            "type": "string"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "verdict": {
+            "description": "ok, problem or best",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_answers",
+      "title": "Read saved answers"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Who's who"
+      },
+      "description": "Keeps a picture of a main person (\"bride\") from {sheet_id, n} or {camera, time}, shown on later sheets. remove: true deletes it.",
+      "inputSchema": {
+        "properties": {
+          "camera": {
+            "type": "string"
+          },
+          "crop": {
+            "description": "Zoom: {x, y, w, h} as 0-1 parts of the frame",
+            "type": "object"
+          },
+          "label": {
+            "description": "Who",
+            "type": "string"
+          },
+          "n": {
+            "type": "integer"
+          },
+          "remove": {
+            "type": "boolean"
+          },
+          "sheet_id": {
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "time": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "label"
+        ],
+        "type": "object"
+      },
+      "name": "set_reference",
+      "title": "Who's who"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Prepare footage in one call"
+      },
+      "description": "Checks what is already measured or transcribed for a sync, queues missing camera measurements and best-mic transcription in the background (reusing running jobs), and returns a single compact briefing with devices, coverage, job IDs and whether get_reactions is available.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "cameras": {
+            "description": "Default all picture cameras",
+            "type": "array"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "language": {
+            "description": "Language code (en, it, mt, …); leave out to detect",
+            "type": "string"
+          },
+          "names": {
+            "description": "Names and words to spell right",
+            "type": "string"
+          },
+          "skip_measure": {
+            "description": "Skip queueing camera measurements",
+            "type": "boolean"
+          },
+          "skip_transcribe": {
+            "description": "Skip queueing transcription",
+            "type": "boolean"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "transcribe_device": {
+            "description": "Default: longest non-camera recorder",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sync"
+        ],
+        "type": "object"
+      },
+      "name": "prepare_footage",
+      "title": "Prepare footage in one call"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Where every file sits"
+      },
+      "description": "Every device's files: place on the synced clock, real frame rate, size, timecode, channels; also_named lists the device's track names in the timeline file (either name works in every tool). Over 120 files (a full day): each device's recording spans and format instead; name devices or a span, or detail: true, for every file.",
+      "inputSchema": {
+        "properties": {
+          "detail": {
+            "description": "Every file even when there are many",
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Only these devices (default all)",
+            "type": "array"
+          },
+          "from": {
+            "description": "Only files in this span: seconds on the synced clock",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync"
+        ],
+        "type": "object"
+      },
+      "name": "get_sync_map",
+      "title": "Where every file sits"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Sound levels"
+      },
+      "description": "Per device: loud stretches, silences, level per 10 s (per minute over 10 min); with pauses: true, the short pauses in talk (for cutting at sentence ends). Up to 2 h.",
+      "inputSchema": {
+        "properties": {
+          "devices": {
+            "description": "Default all; {device, channel} for one channel",
+            "type": "array"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "max_loud": {
+            "description": "Default 10",
+            "type": "integer"
+          },
+          "min_pause": {
+            "description": "Shortest pause, seconds (default 0.3)",
+            "type": "number"
+          },
+          "pauses": {
+            "description": "Also pauses in talk: [from, to], 15 dB under the talk around",
+            "type": "boolean"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "get_sound_levels",
+      "title": "Sound levels"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Who's talking"
+      },
+      "description": "Which mic is talking when, from 2+ mics' levels: [from, to, who], shares, turns.",
+      "inputSchema": {
+        "properties": {
+          "detail": {
+            "description": "All, not the first 200",
+            "type": "boolean"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "mics": {
+            "description": "Devices, or {device, channel}",
+            "type": "array"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "mics",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "get_speakers",
+      "title": "Who's talking"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Check the recorders' sync"
+      },
+      "description": "How far each recorder sits from the cameras' own sound, to the sample: every `every` s where both hear the same sound, the lag (GCC-PHAT), its median and spread, and any drift over time. A sync is placed to about 1/50 s; this says by how many ms to move a recorder (write_multicam_edit sound_shift_ms). Up to 2 h.",
+      "inputSchema": {
+        "properties": {
+          "cameras": {
+            "description": "Cameras whose own sound to compare with (default all)",
+            "type": "array"
+          },
+          "detail": {
+            "description": "Every match, not only the summary",
+            "type": "boolean"
+          },
+          "every": {
+            "description": "Seconds between checks (default 30)",
+            "type": "number"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "max_lag": {
+            "description": "Largest lag looked for, seconds (default 0.5)",
+            "type": "number"
+          },
+          "recorders": {
+            "description": "The recorders and mics to check (devices, or {device, channel})",
+            "type": "array"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "window": {
+            "description": "Seconds of sound per check (default 8)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "recorders",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "check_sound_sync",
+      "title": "Check the recorders' sync"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Dead time and silences"
+      },
+      "description": "Where nobody talks and nothing plays, from all the mics together (each against its own quiet level around that moment): silences of min_silence s or more, and handovers (one person stops, another starts: a quiet gap where the mic heard most changes), each with the transcript's last word before and next word after. best_mic_per_line: each transcript line's level over the floor on every mic, and the clearest. Up to 2 h.",
+      "inputSchema": {
+        "properties": {
+          "above_floor_db": {
+            "description": "How far over its own floor a mic counts as sound (default 15)",
+            "type": "number"
+          },
+          "best_mic_per_line": {
+            "description": "Also each transcript line's level on every mic",
+            "type": "boolean"
+          },
+          "detail": {
+            "description": "All, not the first 120 per list",
+            "type": "boolean"
+          },
+          "floor_span_s": {
+            "description": "Each mic's floor is its quiet level within this many seconds either side (default 120); 0 = over the whole span",
+            "type": "number"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "keep": {
+            "description": "[[from, to]] spans to leave whole (vows): stretches there are marked in_keep",
+            "type": "array"
+          },
+          "loud_db": {
+            "description": "Also sound: this far over the mic's quiet level of the whole span (default 25), so music that plays on counts",
+            "type": "number"
+          },
+          "mics": {
+            "description": "Every mic and recorder that can hear talk or music there (devices, or {device, channel})",
+            "type": "array"
+          },
+          "min_gap": {
+            "description": "Shortest handover gap listed, seconds (default 2)",
+            "type": "number"
+          },
+          "min_silence": {
+            "description": "Shortest silence listed, seconds (default 5)",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "mics",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "find_dead_time",
+      "title": "Dead time and silences"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Beats of the music"
+      },
+      "description": "Tempo (and half/double), bars (beats per bar, a 6/8's felt tempo), where the music changes (level dips, sound changes) with each section's tempo, the big moments (climax, drops, last hit, where it ends), repeat points to make a song longer or shorter, and the beats and bar starts (every beat for spans up to 2 min, or with detail). Up to 15 min.",
+      "inputSchema": {
+        "properties": {
+          "detail": {
+            "description": "Every beat for spans over 2 min too",
+            "type": "boolean"
+          },
+          "device": {
+            "type": "string"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "device",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "get_beats",
+      "title": "Beats of the music"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Clapping, cheering, laughter"
+      },
+      "description": "Where the room claps, cheers or laughs, heard by a sound recogniser: [from, to, kind, score], which devices heard it, and the words spoken just before it (the line that drew it; transcribe the talk first to get them). Cameras hear the room best; a lav mic or a recorder at a loudspeaker may hear none of it. Up to 2 h.",
+      "inputSchema": {
+        "properties": {
+          "detail": {
+            "description": "All, not the 150 strongest",
+            "type": "boolean"
+          },
+          "devices": {
+            "description": "Default all; {device, channel} for one channel",
+            "type": "array"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "get_reactions",
+      "title": "Clapping, cheering, laughter"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Measure the cameras"
+      },
+      "description": "Measures the footage for an edit: moves, shake, focus, brightness, movement for the ranges asked, once per file, in the background. Returns a job_id for job_status.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "cameras": {
+            "description": "Default all",
+            "type": "array"
+          },
+          "files": {
+            "description": "Instead of sync, loose clips: [path] or [{file, from, to}]",
+            "type": "array"
+          },
+          "ranges": {
+            "description": "[{from, to}]; default all",
+            "type": "array"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "name": "measure_cameras",
+      "title": "Measure the cameras"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Measuring progress"
+      },
+      "description": "A measuring job's progress; wait (s, max 50) holds the answer until done.",
+      "inputSchema": {
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "wait": {
+            "description": "Default 30",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "type": "object"
+      },
+      "name": "job_status",
+      "title": "Measuring progress"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Camera report"
+      },
+      "description": "Per camera, ranges of steady/PAN/TILT/WHIP/PUSH IN/PULL OUT/FAST ZOOM/ROTATE with SHAKY, SOFT, DARK, PEOPLE MOVING and numbers (zooms with their size in %). Up to 30 min.",
+      "inputSchema": {
+        "properties": {
+          "cameras": {
+            "description": "Default all",
+            "type": "array"
+          },
+          "detail": {
+            "description": "All, not the first 80 per camera",
+            "type": "boolean"
+          },
+          "files": {
+            "description": "Instead of sync, loose clips: [path] or [{file, from, to}]",
+            "type": "array"
+          },
+          "format": {
+            "description": "text (default) or json",
+            "type": "string"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "kind": {
+            "description": "Kind of edit: the user's own limits for it mark SHAKY, SOFT and fast moves",
+            "type": "string"
+          },
+          "min_s": {
+            "description": "With usable: the shortest part listed, seconds (default 1)",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "step": {
+            "description": "json: also each frame's numbers (move, shake, focus, zoom, rotation) every this many seconds",
+            "type": "number"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "usable": {
+            "description": "Instead: only the usable parts (no shake, soft, dark or fast move at the user's limits), each with its moves in order, where people start moving and (loose clips) jolts, plus the best moments and problems saved in each. Short: for choosing which part to use",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_camera_report",
+      "title": "Camera report"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Transcribe speech"
+      },
+      "description": "WaveXML's own speech to text, on this computer (Whisper large-v3-turbo): every line and word with its time on the synced clock. Use it for vows, speeches, interviews and any talk, never the editing app's transcriber. Give the device that hears the talk best (a lav, recorder or line-in) and the span you need (default its whole recording, up to 2 h), or loose clips as files. Runs in the background: job_status, then find_in_transcript (exact word times) and get_transcript.",
+      "inputSchema": {
+        "properties": {
+          "channel": {
+            "description": "Only this channel of it (1 = left)",
+            "type": "integer"
+          },
+          "device": {
+            "description": "The mic's device name",
+            "type": "string"
+          },
+          "files": {
+            "description": "Instead of sync, loose clips: [path] or [{file, from, to, channel}]",
+            "type": "array"
+          },
+          "from": {
+            "description": "Seconds; leave out from and to for the whole recording (up to 2 h)",
+            "type": "number"
+          },
+          "language": {
+            "description": "Language code (en, it, mt, …); leave out to detect it",
+            "type": "string"
+          },
+          "names": {
+            "description": "Names and words to spell right, e.g. \"Tara, Matthew, Mdina\"",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "name": "transcribe",
+      "title": "Transcribe speech"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Load the user's captions"
+      },
+      "description": "Only for captions the user hands you (to transcribe, use transcribe, not the editing app's transcriber): .srt/.vtt, or Resolve's GetTranscription() saved as .json, onto the synced clock. of: {media: file it transcribes} (Resolve JSON: also tc_start and fps, the clip's Start TC and FPS) or {timeline_start: seconds} for captions of the synced timeline.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": ".srt, .vtt or Resolve transcript .json",
+            "type": "string"
+          },
+          "of": {
+            "description": "{media, tc_start?, fps?} or {timeline_start}",
+            "type": "object"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          }
+        },
+        "required": [
+          "sync",
+          "file",
+          "of"
+        ],
+        "type": "object"
+      },
+      "name": "load_transcript",
+      "title": "Load the user's captions"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Read the transcript"
+      },
+      "description": "Transcript lines in a span, with times and speakers; words: true adds each word's start time (WaveXML's transcripts). Without sync: loose clips' transcripts, in seconds into each file.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "Without sync: only this clip",
+            "type": "string"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "transcript_id": {
+            "type": "string"
+          },
+          "words": {
+            "description": "Each word's time too",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_transcript",
+      "title": "Read the transcript"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Find words"
+      },
+      "description": "Transcript lines containing a text (case and accents ignored); in WaveXML's transcripts \"match\" gives the exact time of the words found. Without sync: loose clips' transcripts.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "Without sync: only this clip",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "text": {
+            "type": "string"
+          },
+          "transcript_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "find_in_transcript",
+      "title": "Find words"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Find fillers, pauses & retakes"
+      },
+      "description": "Scans WaveXML's word-level transcripts to flag filler words (um/uh/you know/I mean), immediate stutters, long pauses, and restarted takes (false starts) with exact timestamps and total removable seconds.",
+      "inputSchema": {
+        "properties": {
+          "file": {
+            "description": "Without sync: only this clip",
+            "type": "string"
+          },
+          "fillers": {
+            "description": "Optional extra single-word fillers to flag",
+            "type": "array"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "min_pause_s": {
+            "description": "Flag pauses at least this many seconds long (default 0.7)",
+            "type": "number"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "transcript_id": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "find_fillers_and_retakes",
+      "title": "Find fillers, pauses & retakes"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Camera facts for a stretch"
+      },
+      "description": "Up to 120 s: per camera its problems (fast moves, shake, soft, dark, saved problems, no footage) and where it is clear.",
+      "inputSchema": {
+        "properties": {
+          "cameras": {
+            "description": "Default all",
+            "type": "array"
+          },
+          "from": {
+            "description": "Seconds",
+            "type": "number"
+          },
+          "kind": {
+            "description": "Kind of edit: the user's own limits for it",
+            "type": "string"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "to": {
+            "description": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sync",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "name": "get_camera_facts",
+      "title": "Camera facts for a stretch"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Check a cut list"
+      },
+      "description": "Lists problems in a cut list (never changes it): technical, facts on screen, unchecked spots, and style checks for the user's own limits. Multicam: sync + cuts. Loose clips (b-roll, highlights, trailers): clips instead, no sync. A finished edit (trailer, film): timeline, the edit's own file; every shot is checked, with its time in the edit. For loose clips also the camera moves around each shot: starting partway into a move, crossing a turn or a jolt, ending just before a move starts.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "beats": {
+            "description": "From get_beats",
+            "type": "array"
+          },
+          "clips": {
+            "description": "Instead of sync + cuts, loose clips: [path] or [{file, from, to}] in seconds into each file, or the write_timeline list",
+            "type": "array"
+          },
+          "cuts": {
+            "description": "[{from, to, video}] as for write_multicam_edit",
+            "type": "array"
+          },
+          "detail": {
+            "description": "All, not the first 8 per list",
+            "type": "boolean"
+          },
+          "format": {
+            "description": "text (default) or json (every item)",
+            "type": "string"
+          },
+          "fps": {
+            "description": "Default 24",
+            "type": "number"
+          },
+          "from_shot": {
+            "description": "With shot_frames: the first shot on the sheet (default 1)",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Kind of edit",
+            "type": "string"
+          },
+          "mics": {
+            "description": "Multicam: also list silences left in the edit, heard as the edit plays, from these devices (names, or {device, channel}): every mic, recorder and camera that carries talk or music in that part (a part with camera sound only needs its cameras)",
+            "type": "array"
+          },
+          "min_silence": {
+            "description": "With mics: the shortest silence listed, seconds (default 5)",
+            "type": "number"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sections": {
+            "description": "[{from, to, type, main}], type e.g. music, speech; main: the camera(s) showing the person talking (for max_off_speaker_s)",
+            "type": "array"
+          },
+          "sheet": {
+            "description": "Also a frame sheet of the spots not looked at yet",
+            "type": "boolean"
+          },
+          "shot_frames": {
+            "description": "Loose clips and finished edits: instead, a frame sheet of each shot's first, middle and last frame (16 shots a sheet)",
+            "type": "boolean"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "timeline": {
+            "description": "Instead: a finished edit's FCPXML, OTIO or FCP7 XML; every video clip is checked as a shot, and WaveXML watches it (as watch_edit) and puts it next to the user's own edits",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "check_edit",
+      "title": "Check a cut list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "The user's rules"
+      },
+      "description": "The user's rules (all + kind), settings, and what they edit and what you do for them (WaveXML fills these in from the edits made).",
+      "inputSchema": {
+        "properties": {
+          "area": {
+            "description": "multicam, broll, sound, workflow, other",
+            "type": "string"
+          },
+          "history": {
+            "description": "Removed rules and recent changes too",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "all, wedding, event, podcast, interview, music_video, corporate, social, other:<name>",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_rules",
+      "title": "The user's rules"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Save a lasting preference"
+      },
+      "description": "Saves a lasting preference in the user's words (not one-off fixes). Show them the confirm line.",
+      "inputSchema": {
+        "properties": {
+          "area": {
+            "description": "multicam, broll, sound, workflow, other",
+            "type": "string"
+          },
+          "examples": {
+            "description": "For a rule about clips like these: [{file, time}] (seconds in the file), e.g. from get_selection. Describe what they show in text (the next edit has other files). WaveXML shows the user the rule with these pictures and saves it when they click Save rule.",
+            "type": "array"
+          },
+          "kind": {
+            "description": "all, wedding, event, podcast, interview, music_video, corporate, social, other:<name>",
+            "type": "string"
+          },
+          "setting": {
+            "description": "{name, value} if it is a number setting",
+            "type": "object"
+          },
+          "source": {
+            "description": "correction, question or user",
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      },
+      "name": "save_rule",
+      "title": "Save a lasting preference"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Change a rule"
+      },
+      "description": "edit, move (to a kind), remove or restore a rule by its id.",
+      "inputSchema": {
+        "properties": {
+          "action": {
+            "description": "edit, move, remove, restore",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "all, wedding, event, podcast, interview, music_video, corporate, social, other:<name>",
+            "type": "string"
+          },
+          "text": {
+            "description": "For edit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "change_rule",
+      "title": "Change a rule"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Set a number setting"
+      },
+      "description": "Sets (null clears) one of the user's number settings, which the checks use as limits.",
+      "inputSchema": {
+        "properties": {
+          "kind": {
+            "description": "all, wedding, event, podcast, interview, music_video, corporate, social, other:<name>",
+            "type": "string"
+          },
+          "name": {
+            "description": "From get_rules",
+            "type": "string"
+          },
+          "value": {
+            "description": "Number, word, or {\"music\": 8}",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "set_setting",
+      "title": "Set a number setting"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Save what the user edits"
+      },
+      "description": "Only when the user tells you on their own what they edit or what you should do for them. Never ask them: WaveXML fills this in by itself from the edits you make.",
+      "inputSchema": {
+        "properties": {
+          "ai_role": {
+            "description": "sync, multicam, broll, whole_edit",
+            "type": "array"
+          },
+          "edits": {
+            "description": "Kinds",
+            "type": "array"
+          },
+          "skipped": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "set_profile_answers",
+      "title": "Save what the user edits"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Starter habits"
+      },
+      "description": "General habits per kind a new user may load. Offer once; load only on a yes.",
+      "inputSchema": {
+        "properties": {
+          "kind": {
+            "description": "all, wedding, event, podcast, interview, music_video, corporate, social, other:<name>",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "get_starter_packs",
+      "title": "Starter habits"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Load starter habits"
+      },
+      "description": "Copies a starter pack into the user's rules (once).",
+      "inputSchema": {
+        "properties": {
+          "id": {
+            "description": "e.g. podcast@1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "load_starter_pack",
+      "title": "Load starter habits"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "What the user changed"
+      },
+      "description": "What the user changed in an edit WaveXML wrote, from their FCPXML export: camera switches, cuts moved/removed/added, moments removed/added, sound, markers.",
+      "inputSchema": {
+        "properties": {
+          "ai_edit": {
+            "description": "The .fcpxml WaveXML wrote",
+            "type": "string"
+          },
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "detail": {
+            "description": "All, not the first 30",
+            "type": "boolean"
+          },
+          "user_edit": {
+            "description": "Their .fcpxml (or folder with Info.fcpxml)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ai_edit",
+          "user_edit"
+        ],
+        "type": "object"
+      },
+      "name": "compare_edits",
+      "title": "What the user changed"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Study the user's own edit"
+      },
+      "description": "Facts about an edit the user made, from its exported timeline (FCPXML from Resolve or Final Cut, OTIO, FCP7 XML), to learn their style: shots and pace, each camera's share, multicam sound (mics, how long each sound piece runs), through-edits, and per multicam part how much was kept, its time skips, pace and cameras; overall, for the multicam and b-roll parts, and per section you give. WaveXML keeps them as the user's style and puts every edit it writes or watches next to them. Only for the user's own finished edits (keep: false otherwise).",
+      "inputSchema": {
+        "properties": {
+          "forget": {
+            "description": "Take this edit out of the user's style",
+            "type": "boolean"
+          },
+          "format": {
+            "description": "text (default) or json",
+            "type": "string"
+          },
+          "keep": {
+            "description": "Keep it as the user's style (default true)",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "Kind of edit (wedding, corporate, …): compared with edits of that kind",
+            "type": "string"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sections": {
+            "description": "Optional [{from, to, type}] in seconds of the edit (types like ceremony, first dance, speeches: compared by type)",
+            "type": "array"
+          },
+          "timeline": {
+            "description": "The user's exported timeline file (or .fcpxmld)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timeline"
+        ],
+        "type": "object"
+      },
+      "name": "study_edit",
+      "title": "Study the user's own edit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Study a finished film"
+      },
+      "description": "How a finished film is cut, from the video file alone (any film: the user's own render or one they admire): its shots (cuts, dissolves, dips and fades to black), shot lengths, pace over time, how the cuts sit on the music's beats and bars, the music's big moments, and each shot's camera move once the film is measured (measure_cameras with files). Runs in the background: job_status.",
+      "inputSchema": {
+        "properties": {
+          "detail": {
+            "description": "Every shot, not the first 40",
+            "type": "boolean"
+          },
+          "file": {
+            "description": "The film's video file",
+            "type": "string"
+          },
+          "format": {
+            "description": "text (default) or json",
+            "type": "string"
+          },
+          "from": {
+            "description": "Seconds into the film (default the start)",
+            "type": "number"
+          },
+          "kind": {
+            "description": "Kind of edit: the user's limits for shaky shots",
+            "type": "string"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "to": {
+            "description": "Seconds (default the end)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "name": "study_film",
+      "title": "Study a finished film"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Real-time order of loose clips"
+      },
+      "description": "Puts loose clips (b-roll) of every camera on one real-time clock: each file's recording time, with each camera's clock error taken from where its files sit on a synced timeline (sync). Answer: every clip with its time; output_path also writes a timeline with each camera on its own track at real time.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "corrections": {
+            "description": "{device: seconds} to add to a device's clock (e.g. a wrong date)",
+            "type": "object"
+          },
+          "devices": {
+            "description": "[{name, folder | files}]",
+            "type": "array"
+          },
+          "files": {
+            "description": "Or files",
+            "type": "array"
+          },
+          "folders": {
+            "description": "Or folders: one device per folder and name pattern",
+            "type": "array"
+          },
+          "fps": {
+            "description": "That timeline's rate (default 25)",
+            "type": "number"
+          },
+          "output_path": {
+            "description": ".otio, .fcpxml or .xml timeline to write",
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "reference": {
+            "description": "Device whose clock counts as real time",
+            "type": "string"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "name": "order_by_clock",
+      "title": "Real-time order of loose clips"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Place a camera by one moment"
+      },
+      "description": "Adds a camera with no usable sound (a drone) to a synced OTIO timeline: give one moment seen in both (event: file_s seconds into one of its files is `at` on the synced clock) and every file of it follows its own clock from there, on a track of its own. Writes a new timeline; the sync stays as it was.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "device": {
+            "description": "{name, folder | files}: all its files of the day",
+            "type": "object"
+          },
+          "event": {
+            "description": "{file, file_s, at}: the same moment in that file and on the sync",
+            "type": "object"
+          },
+          "output_path": {
+            "description": ".otio to write (default: next to the sync)",
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          }
+        },
+        "required": [
+          "sync",
+          "device",
+          "event"
+        ],
+        "type": "object"
+      },
+      "name": "place_by_event",
+      "title": "Place a camera by one moment"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Write a timeline"
+      },
+      "description": "Writes an edit (b-roll, highlights, social, any shot list) as FCPXML, fcp7 or otio for Resolve, Final Cut or Premiere. Clip: {file, src_in, src_out, speed %, track, record, frame {crop} or {scale, x, y, rotation}, audio, gain_db, fade_in, fade_out, volume_points, duck, dissolve}. gain_db (-96..+24), fade_in/fade_out (seconds), volume_points [{at, gain_db}] (clip-local seconds), and duck [{from, to, gain_db, ramp?}] (edit seconds; dips music under speech) shape audio levels across all formats. dissolve: seconds of a cross dissolve into this V1 clip from the one before it (after a gap or at the start: a fade in from black), centred on the cut, with an audio crossfade; use it when the user's style or rules call for it. WaveXML checks there is footage past the cut on both sides and shortens it (or cuts) if not. track: V1, V2, … (picture, with its own sound unless audio: false) or A1, A2, … (sound only: recorders, music). Markers: [{at, duration, name, note, color}]. WaveXML then watches the written edit as a viewer would (as watch_edit), checks every shot against the camera measurements and saved answers, puts it next to the user's own edits (study_edit), and adds what it found. Give kind for an edit the user will watch (WaveXML opens it in its viewer); leave it out for working copies.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "clips": {
+            "type": "array"
+          },
+          "draft": {
+            "description": "Faster working draft: skips uncached look-alike scan and lip-sync check (omit on final write)",
+            "type": "boolean"
+          },
+          "format": {
+            "description": "fcpxml (default), fcp7, otio",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Kind of edit (wedding, corporate, …): the user's limits and style for it",
+            "type": "string"
+          },
+          "markers": {
+            "type": "array"
+          },
+          "note": {
+            "description": "What this version changes, in a few words (WaveXML shows it in the edit's versions)",
+            "type": "string"
+          },
+          "output_path": {
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "sync": {
+            "description": "Optional: the synced timeline the clips come from ({timeline_path} or {job_id}), so WaveXML's watch of the edit knows words and recorders",
+            "type": "object"
+          },
+          "timeline": {
+            "description": "{fps, width, height, tc_start, name}",
+            "type": "object"
+          }
+        },
+        "required": [
+          "output_path",
+          "clips"
+        ],
+        "type": "object"
+      },
+      "name": "write_timeline",
+      "title": "Write a timeline"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Export subtitles & captions"
+      },
+      "description": "Remaps WaveXML's word-level transcripts through an edit's cuts and exports synced subtitles (.srt, .vtt) or Final Cut / Resolve title clips (.fcpxml). Uses landscape (16:9, 42 chars/line) or vertical (9:16, 20 chars/line) line wrapping presets. Skips unsure transcript lines unless include_unsure is true.",
+      "inputSchema": {
+        "properties": {
+          "args_file": {
+            "description": "JSON file with more of these arguments",
+            "type": "string"
+          },
+          "device": {
+            "description": "Optional: only use transcripts from this device",
+            "type": "string"
+          },
+          "format": {
+            "description": "srt (default), vtt or fcpxml",
+            "type": "string"
+          },
+          "include_unsure": {
+            "description": "Include low-confidence transcript lines",
+            "type": "boolean"
+          },
+          "max_chars": {
+            "description": "Override max characters per line",
+            "type": "integer"
+          },
+          "max_duration_s": {
+            "description": "Override max seconds per cue",
+            "type": "number"
+          },
+          "max_lines": {
+            "description": "Override max lines per cue (default 2)",
+            "type": "integer"
+          },
+          "output_path": {
+            "description": "Where to save the captions file",
+            "type": "string"
+          },
+          "overwrite": {
+            "type": "boolean"
+          },
+          "preset": {
+            "description": "landscape / 16:9 (default) or vertical / 9:16",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "timeline": {
+            "description": "The edit file (.fcpxml, .fcpxmld, .otio, .xml)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timeline",
+          "output_path"
+        ],
+        "type": "object"
+      },
+      "name": "export_captions",
+      "title": "Export subtitles & captions"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Watch the finished edit"
+      },
+      "description": "Watch your finished edit before handing it over, from its exported file (FCPXML from Resolve best: gains, speed and dissolves come with it; also OTIO, FCP7 XML). Plays it as a viewer meets it and lists what they'd notice. Picture: black gaps, flash frames, jump cuts, footage used twice, b-roll shots that look alike anywhere in the edit, speed changes with the footage's moves, clips conformed to another speed (Resolve's Final Cut mode). Sound (clip gains included): no sound, dead air, sound cut mid-word, mid-sentence or while it plays, time skips and the talk they drop, volume jumps, the same moment on two mics (echo), camera mic while a recorder ran, talk on a mic the edit doesn't play, lip sync (each mic played under a camera against that camera's own mic: late, early or drifting). With sync: words, skips and recorders on the synced clock. With stills (a folder): first a frame plan + a Resolve script that saves real frames (grade, titles, zoom, stabilising); call again for sheets of every cut with look facts. Runs in the background: job_status.",
+      "inputSchema": {
+        "properties": {
+          "detail": {
+            "description": "Every item, not the first 8 per list",
+            "type": "boolean"
+          },
+          "format": {
+            "description": "text (default) or json",
+            "type": "string"
+          },
+          "from": {
+            "description": "Seconds of the edit (default its start): only this part",
+            "type": "number"
+          },
+          "kind": {
+            "description": "Kind of edit",
+            "type": "string"
+          },
+          "min_silence": {
+            "description": "Shortest dead air listed, seconds (default 4)",
+            "type": "number"
+          },
+          "page": {
+            "description": "With stills: which sheet (8 cuts a sheet)",
+            "type": "integer"
+          },
+          "replan": {
+            "description": "With stills: plan again (after the edit changed)",
+            "type": "boolean"
+          },
+          "save_to": {
+            "description": "Write the whole answer to this file",
+            "type": "string"
+          },
+          "stills": {
+            "description": "A folder for real frames from the editing app: plans them (frames.json + Resolve scripts), then, once saved, shows them as cut-pair sheets",
+            "type": "string"
+          },
+          "sync": {
+            "description": "{timeline_path} of a synced timeline, or {job_id}; times are seconds on its clock",
+            "type": "object"
+          },
+          "timeline": {
+            "description": "The edit exported from the editing app (.fcpxml, .fcpxmld, .otio, .xml)",
+            "type": "string"
+          },
+          "to": {
+            "description": "Seconds of the edit (default its end)",
+            "type": "number"
+          },
+          "which": {
+            "description": "With stills: cuts (default: last frame before + first after each cut) or shots (each shot's middle)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "timeline"
+        ],
+        "type": "object"
+      },
+      "name": "watch_edit",
+      "title": "Watch the finished edit"
+    }
+  ],
+  "prompts": [
+    {
+      "arguments": [
+        {
+          "description": "What to edit, e.g. \"the speeches as a multicam\"",
+          "name": "what",
+          "required": true
+        },
+        {
+          "description": "The timeline or folder of footage, if not obvious",
+          "name": "footage",
+          "required": false
+        }
+      ],
+      "description": "Start any video edit with WaveXML: multicam, b-roll, highlights or social clips",
+      "name": "edit",
+      "title": "Edit with WaveXML"
+    }
+  ]
+}

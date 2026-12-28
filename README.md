@@ -1,55 +1,55 @@
-# WaveXML MCP Server Documentation
+# WaveXML MCP Server (`wavexml-mcp`)
 
-Official public documentation and MCP setup reference for **WaveXML 2.0.6** — a local AI video editor, local Whisper transcriber, and multi-camera audio sync desktop app for **DaVinci Resolve**, **Adobe Premiere Pro**, and **Final Cut Pro**.
+Official open-source **stdio-to-HTTP MCP bridge** and tool reference for **WaveXML 2.0.6** — a local AI video editor, local Whisper transcriber, and multi-camera audio sync desktop app for **DaVinci Resolve**, **Adobe Premiere Pro**, and **Final Cut Pro**.
 
-> **Docs-only repository:** This repository contains public documentation, `glama.json`, and an MIT license covering the documentation files. It does not contain desktop application source code. The WaveXML desktop application is distributed separately at [wavexml-downloads/releases/latest](https://github.com/deggimatt/wavexml-downloads/releases/latest) and governed by the [WaveXML Terms](https://wavexml.com/terms).
+> **Repository scope:** This MIT-licensed repository contains the TypeScript stdio-to-HTTP MCP bridge, `Dockerfile`, public 50-tool schema catalog (`src/catalog.json`), `glama.json`, and documentation. The WaveXML desktop application binary itself (sync engine, Whisper runtime, UI, and exporters) is distributed separately at [wavexml-downloads/releases/latest](https://github.com/deggimatt/wavexml-downloads/releases/latest) and governed by the [WaveXML Terms](https://wavexml.com/terms).
 
-## Overview
+## How It Works
 
-WaveXML runs locally on your computer and exposes **50 MCP tools** over Streamable HTTP so AI assistants can sync multi-cam shoots by waveform, transcribe dialogue locally with Whisper `large-v3-turbo`, inspect camera stability and framing, detect beats and room reactions, flag filler words/retakes, build editable multicam and b-roll timelines, export synced captions, and learn your editing style.
+WaveXML runs locally on your computer and exposes **50 MCP tools** over Streamable HTTP at `http://127.0.0.1:47390/mcp` while the desktop app is open.
 
-### Download & Platform Support (WaveXML 2.0.6 Free Beta)
+`wavexml-mcp` wraps that local endpoint over **stdio** for any MCP client (Claude Desktop, Cursor, Windsurf, custom agents, or containerized introspection):
 
-- **macOS (Apple Silicon M1–M4 & Intel, macOS 14+):** Notarized `.dmg` installers
-  - `WaveXML-2.0.6-apple-silicon.dmg`
-  - `WaveXML-2.0.6-intel.dmg`
-- **Windows (64-bit):** Installer and portable `.zip` (currently unsigned; Microsoft Defender SmartScreen may show a warning)
-  - `WaveXML-2.0.6-windows-x64.exe`
-  - `WaveXML-2.0.6-windows-x64.zip`
-- **Not supported:** Linux and AAF are not supported.
+- **When WaveXML is running:** Lists live tools, prompts, and resources from the desktop app, tracks `Mcp-Session-Id`, sends explicit `Content-Length` headers (WaveXML rejects chunked HTTP encoding), and forwards every `tools/call` to your local app.
+- **When WaveXML is not running:** Serves the bundled 50-tool schema catalog (`src/catalog.json`) and `edit` prompt for clean MCP introspection, and returns a helpful message directing the user to open WaveXML (`https://wavexml.com/ai`) if a tool is called.
 
-Download the latest installers from [GitHub Releases](https://github.com/deggimatt/wavexml-downloads/releases/latest).
+## Quick Start (Build from Source)
 
-### Privacy
+Requires **Node.js 18+**.
 
-All heavy media processing stays on your computer:
-- Raw video and audio files never leave your machine.
-- Waveform audio sync, Whisper `large-v3-turbo` transcription, shot/camera measurement, and MP4/MOV export all run locally.
-- Only the short transcript lines or small still-frame contact sheets explicitly requested by your AI assistant are sent to the model provider you choose.
+```bash
+git clone https://github.com/deggimatt/wavexml-mcp.git
+cd wavexml-mcp
+npm install
+npm run build
+npm start
+```
 
-### Built-in **Talk to your AI** Chat
+Run tests and typechecking:
 
-WaveXML includes a built-in **Talk to your AI** chat panel supporting:
-- **Claude Code**
-- **Codex / ChatGPT**
-- **Cursor**
-- **Antigravity**
-- **OpenCode** (includes free built-in models with no account or credit card required — see [Free AI with OpenCode](https://wavexml.com/blog/free-ai-with-opencode))
+```bash
+npm run typecheck
+npm test
+```
 
-## MCP Setup
+## MCP Client Configuration
 
-WaveXML runs a local Streamable HTTP MCP server while the desktop app is open:
+### Stdio MCP Bridge (Claude Desktop, Cursor, Windsurf, etc.)
 
-- **Endpoint:** `http://127.0.0.1:47390/mcp`
-- **Transport:** Streamable HTTP (`http://127.0.0.1:47390/mcp`, local loopback only)
+```json
+{
+  "mcpServers": {
+    "wavexml": {
+      "command": "node",
+      "args": ["/absolute/path/to/wavexml-mcp/dist/index.js"]
+    }
+  }
+}
+```
 
-### One-Click Claude Desktop Setup
+### Direct Streamable HTTP (Recommended when using WaveXML directly)
 
-Open WaveXML and use the built-in one-click **Claude Desktop** MCP setup button to register WaveXML automatically. Restart Claude Desktop if it was already open.
-
-### Generic Streamable HTTP MCP Configuration
-
-For any MCP client that supports Streamable HTTP (such as Cursor, Codex, OpenCode, or custom clients), add the local endpoint while WaveXML is running:
+If your MCP client supports Streamable HTTP directly, open WaveXML (or use the one-click **Claude Desktop** setup button inside the app) and point it at the local loopback endpoint:
 
 ```json
 {
@@ -64,7 +64,60 @@ For any MCP client that supports Streamable HTTP (such as Cursor, Codex, OpenCod
 
 *(Some clients use `"url"` without `"type"`, or `"transport": "streamable-http"`; consult your client's MCP configuration format.)*
 
-> **Glama Metadata:** This repository includes [`glama.json`](./glama.json) for discovery on the [Glama MCP directory](https://glama.ai/mcp/servers).
+### Docker
+
+Build and run the bridge container (useful for reproducible packaging and MCP introspection):
+
+```bash
+docker build -t wavexml-mcp .
+docker run -i --rm wavexml-mcp
+```
+
+To reach a WaveXML desktop app running on the host machine from Docker on macOS/Windows:
+
+```bash
+docker run -i --rm \
+  -e WAVEXML_MCP_URL=http://host.docker.internal:47390/mcp \
+  wavexml-mcp
+```
+
+## Environment Variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `WAVEXML_MCP_URL` | `http://127.0.0.1:47390/mcp` | Local WaveXML Streamable HTTP MCP endpoint (`http://` or `https://`). |
+| `WAVEXML_MCP_PROBE_TIMEOUT_MS` | `1500` | Timeout in milliseconds for session initialization, `tools/list`, `prompts/list`, `prompts/get`, and `resources/list` before falling back to the bundled catalog. |
+| `WAVEXML_MCP_TIMEOUT_MS` | `600000` | Timeout in milliseconds for `tools/call` requests (supports long sync and Whisper jobs). |
+
+> **Glama Metadata:** This repository includes [`glama.json`](./glama.json) and a root [`Dockerfile`](./Dockerfile) for discovery and introspection on the [Glama MCP directory](https://glama.ai/mcp/servers).
+
+## Download & Platform Support (WaveXML 2.0.6 Free Beta)
+
+- **macOS (Apple Silicon M1–M4 & Intel, macOS 14+):** Notarized `.dmg` installers
+  - `WaveXML-2.0.6-apple-silicon.dmg`
+  - `WaveXML-2.0.6-intel.dmg`
+- **Windows (64-bit):** Installer and portable `.zip` (currently unsigned; Microsoft Defender SmartScreen may show a warning)
+  - `WaveXML-2.0.6-windows-x64.exe`
+  - `WaveXML-2.0.6-windows-x64.zip`
+- **Not supported:** Linux and AAF are not supported.
+
+Download the latest installers from [GitHub Releases](https://github.com/deggimatt/wavexml-downloads/releases/latest).
+
+## Privacy
+
+All heavy media processing stays on your computer:
+- Raw video and audio files never leave your machine.
+- Waveform audio sync, Whisper `large-v3-turbo` transcription, shot/camera measurement, and MP4/MOV export all run locally.
+- Only the short transcript lines or small still-frame contact sheets explicitly requested by your AI assistant are sent to the model provider you choose.
+
+## Built-in **Talk to your AI** Chat
+
+WaveXML includes a built-in **Talk to your AI** chat panel supporting:
+- **Claude Code**
+- **Codex / ChatGPT**
+- **Cursor**
+- **Antigravity**
+- **OpenCode** (includes free built-in models with no account or credit card required — see [Free AI with OpenCode](https://wavexml.com/blog/free-ai-with-opencode))
 
 ## Supported Inputs & Outputs
 
@@ -173,4 +226,4 @@ All 50 tools exposed by WaveXML 2.0.6, grouped by workflow category.
 
 ## License
 
-The documentation in this repository is licensed under the [MIT License](./LICENSE). The WaveXML desktop application itself is governed by [https://wavexml.com/terms](https://wavexml.com/terms).
+The open-source MCP bridge code and documentation in this repository are licensed under the [MIT License](./LICENSE). The WaveXML desktop application itself is distributed separately and governed by [https://wavexml.com/terms](https://wavexml.com/terms).

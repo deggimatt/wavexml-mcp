@@ -22,6 +22,6 @@ SOFTWARE.
 
 ---
 
-Note: This MIT license applies solely to the public documentation files in this
-repository. The WaveXML desktop application itself is governed by
-https://wavexml.com/terms.
+Note: This MIT license applies to the open-source MCP bridge code and
+documentation files in this repository. The WaveXML desktop application itself
+is distributed separately and governed by https://wavexml.com/terms.

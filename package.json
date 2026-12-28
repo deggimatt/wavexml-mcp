@@ -1,0 +1,52 @@
+{
+  "name": "wavexml-mcp",
+  "version": "2.0.6",
+  "description": "Official stdio-to-HTTP MCP bridge for WaveXML — local AI video editing, multi-camera audio sync, and Whisper transcription for DaVinci Resolve, Premiere Pro, and Final Cut Pro",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "wavexml-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deggimatt/wavexml-mcp.git"
+  },
+  "homepage": "https://wavexml.com/ai",
+  "bugs": {
+    "url": "https://github.com/deggimatt/wavexml-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "wavexml",
+    "video-editing",
+    "davinci-resolve",
+    "premiere-pro",
+    "final-cut-pro",
+    "whisper",
+    "audio-sync",
+    "stdio"
+  ],
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs'); fs.copyFileSync('src/catalog.json','dist/catalog.json'); fs.chmodSync('dist/index.js',0o755);\"",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
